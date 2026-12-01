@@ -4,7 +4,7 @@ import {
 	fetchProducts,
 	fetchProductsByCategories,
 } from "../fetch/fetchApi";
-import { Alert, Button, Container } from "react-bootstrap";
+import { Alert, Button, Container, Spinner } from "react-bootstrap";
 import ProductList from "../components/ProductList";
 
 const ProductsPage = () => {
@@ -12,6 +12,7 @@ const ProductsPage = () => {
 	const [categories, setCategories] = useState([]);
 	const [selectedCategory, setSelectedCategory] = useState("");
 	const [errorMessage, setErrorMessage] = useState("");
+	const [isLoading, setIsLoading] = useState(true);
 
 	useEffect(() => {
 		const loadDatas = async () => {
@@ -29,6 +30,7 @@ const ProductsPage = () => {
 	useEffect(() => {
 		const loadDatas = async () => {
 			try {
+				setIsLoading(true);
 				const productsResponse =
 					selectedCategory === ""
 						? await fetchProducts()
@@ -38,6 +40,8 @@ const ProductsPage = () => {
 				setErrorMessage("");
 			} catch (error) {
 				setErrorMessage("Something went wrong, please try again.");
+			} finally {
+				setIsLoading(false);
 			}
 		};
 		loadDatas();
@@ -72,7 +76,9 @@ const ProductsPage = () => {
 								key={category}
 								type="button"
 								variant={
-									selectedCategory === category ? "primary" : "outline-secondary"
+									selectedCategory === category
+										? "primary"
+										: "outline-secondary"
 								}
 								className="category-pill"
 								aria-pressed={selectedCategory === category}
@@ -86,9 +92,17 @@ const ProductsPage = () => {
 
 				{errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
 
-				<p className="results-count">{products.length} products</p>
-
-				<ProductList products={products} />
+				{isLoading ? (
+					<div className="loading">
+						<Spinner animation="border" role="status" variant="primary" />
+						<p>Loading products...</p>
+					</div>
+				) : (
+					<>
+						<p className="results-count">{products.length} products</p>
+						<ProductList products={products} />
+					</>
+				)}
 			</Container>
 		</main>
 	);
