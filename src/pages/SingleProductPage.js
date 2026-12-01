@@ -14,6 +14,7 @@ import {
 import { fetchProductById } from "../fetch/fetchApi";
 import { useCurrency } from "../context/CurrencyContext";
 import { useCart } from "../context/CartContext";
+import { CART_ACTIONS } from "../reducers/cartReducer";
 
 const SingleProductPage = () => {
 	const { id } = useParams();
@@ -104,7 +105,7 @@ const SingleProductPage = () => {
 
 							<Button
 								disabled={product.stock === 0}
-								onClick={() => dispatch({ type: "ADD_ITEM", payload: product })}
+								onClick={() => dispatch({ type: CART_ACTIONS.ADD_ITEM, payload: product })}
 								type="button"
 								variant="primary"
 								size="lg"

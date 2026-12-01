@@ -4,6 +4,15 @@ export const coupons = {
 	SAVE30: 30,
 };
 
+export const CART_ACTIONS = {
+	ADD_ITEM: "ADD_ITEM",
+	REMOVE_ITEM: "REMOVE_ITEM",
+	CHANGE_QUANTITY: "CHANGE_QUANTITY",
+	CLEAR_CART: "CLEAR_CART",
+	APPLY_COUPON: "APPLY_COUPON",
+	REMOVE_COUPON: "REMOVE_COUPON",
+};
+
 export const initialCartState = {
 	items: [],
 	coupon: null,
@@ -23,7 +32,7 @@ export const loadCartData = () => {
 
 export const cartReducer = (state, action) => {
 	switch (action.type) {
-		case "ADD_ITEM": {
+		case CART_ACTIONS.ADD_ITEM: {
 			if (action.payload.stock === 0) {
 				return state;
 			}
@@ -60,12 +69,12 @@ export const cartReducer = (state, action) => {
 			};
 		}
 
-		case "REMOVE_ITEM":
+		case CART_ACTIONS.REMOVE_ITEM:
 			return {
 				...state,
 				items: state.items.filter((item) => item.id !== action.payload),
 			};
-		case "CHANGE_QUANTITY":
+		case CART_ACTIONS.CHANGE_QUANTITY:
 			return {
 				...state,
 				items: state.items.map((item) => {
@@ -81,10 +90,10 @@ export const cartReducer = (state, action) => {
 					return item;
 				}),
 			};
-		case "CLEAR_CART":
+		case CART_ACTIONS.CLEAR_CART:
 			return { ...state, items: [] };
 
-		case "APPLY_COUPON":
+		case CART_ACTIONS.APPLY_COUPON:
 			if (coupons[action.payload.toUpperCase().trim()]) {
 				return {
 					...state,
@@ -94,9 +103,10 @@ export const cartReducer = (state, action) => {
 			}
 			return { ...state, couponError: "This coupon code is not valid." };
 
-		case "REMOVE_COUPON":
+		case CART_ACTIONS.REMOVE_COUPON:
 			return { ...state, coupon: null, couponError: null };
 		default:
+			console.warn(`Unknown cart action: ${action.type}`);
 			return state;
 	}
 };

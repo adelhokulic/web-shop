@@ -1,6 +1,7 @@
 import { Button, ButtonGroup, Card } from "react-bootstrap";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
+import { CART_ACTIONS } from "../reducers/cartReducer";
 
 const CartItem = ({ item }) => {
 	const { dispatch } = useCart();
@@ -22,7 +23,7 @@ const CartItem = ({ item }) => {
 						disabled={item.quantity === 1}
 						onClick={() => {
 							dispatch({
-								type: "CHANGE_QUANTITY",
+								type: CART_ACTIONS.CHANGE_QUANTITY,
 								payload: { id: item.id, quantity: item.quantity - 1 },
 							});
 						}}
@@ -38,7 +39,7 @@ const CartItem = ({ item }) => {
 						disabled={item.quantity === item.stock}
 						onClick={() => {
 							dispatch({
-								type: "CHANGE_QUANTITY",
+								type: CART_ACTIONS.CHANGE_QUANTITY,
 								payload: { id: item.id, quantity: item.quantity + 1 },
 							});
 						}}
@@ -57,7 +58,7 @@ const CartItem = ({ item }) => {
 				<Button
 					variant="link"
 					size="sm"
-					onClick={() => dispatch({ type: "REMOVE_ITEM", payload: item.id })}
+					onClick={() => dispatch({ type: CART_ACTIONS.REMOVE_ITEM, payload: item.id })}
 					type="button"
 					className="cart-item__remove"
 				>

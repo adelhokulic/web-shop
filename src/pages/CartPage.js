@@ -13,6 +13,7 @@ import { useCart } from "../context/CartContext";
 import CartItem from "../components/CartItem";
 import { useCurrency } from "../context/CurrencyContext";
 import { useState } from "react";
+import { CART_ACTIONS } from "../reducers/cartReducer";
 
 const CartPage = () => {
 	const [couponInput, setCouponInput] = useState("");
@@ -38,7 +39,7 @@ const CartPage = () => {
 
 		if (check) {
 			dispatch({
-				type: "CLEAR_CART",
+				type: CART_ACTIONS.CLEAR_CART,
 			});
 		}
 	};
@@ -49,7 +50,7 @@ const CartPage = () => {
 
 	const applyDiscount = (e) => {
 		e.preventDefault();
-		dispatch({ type: "APPLY_COUPON", payload: couponInput });
+		dispatch({ type: CART_ACTIONS.APPLY_COUPON, payload: couponInput });
 	};
 	return (
 		<Container as="main" className="page">
@@ -141,7 +142,7 @@ const CartPage = () => {
 												size="sm"
 												type="button"
 												onClick={() => {
-													dispatch({ type: "REMOVE_COUPON" });
+													dispatch({ type: CART_ACTIONS.REMOVE_COUPON });
 													setCouponInput("");
 												}}
 												className="coupon__remove"

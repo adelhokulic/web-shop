@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button, Card } from "react-bootstrap";
 import { useCart } from "../context/CartContext";
 import { useCurrency } from "../context/CurrencyContext";
+import { CART_ACTIONS } from "../reducers/cartReducer";
 
 const ProductCard = ({ product }) => {
 	const { dispatch } = useCart();
@@ -43,7 +44,7 @@ const ProductCard = ({ product }) => {
 					</span>
 					<Button
 						disabled={product.stock === 0}
-						onClick={() => dispatch({ type: "ADD_ITEM", payload: product })}
+						onClick={() => dispatch({ type: CART_ACTIONS.ADD_ITEM, payload: product })}
 						type="button"
 						size="sm"
 						variant="primary"

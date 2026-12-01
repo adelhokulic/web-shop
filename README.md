@@ -11,7 +11,8 @@ The project focuses on clean state management: one reducer owns every change to 
 **Products**
 - Product grid loaded from DummyJSON, with category filter pills
 - Product details page with an image gallery (`/product/:id`)
-- Loading and error states (e.g. a product that does not exist)
+- Loading and error states on the product list and the product page (e.g. a product that does not exist)
+- Products that are out of stock cannot be added to the cart
 
 **Design**
 - Fully responsive, mobile-first layout (1 to 4 product columns, collapsible navbar)
@@ -25,10 +26,11 @@ The project focuses on clean state management: one reducer owns every change to 
 - Quantity is always between 1 and the product's available stock (`+` / `−` buttons are disabled at the limits)
 - Remove a single item, or clear the whole cart after a confirmation
 - Cart icon in the navbar shows the item count without receiving any props
-- Cart and applied coupon survive a page refresh (`localStorage`)
+- Cart, applied coupon and selected currency survive a page refresh (`localStorage`)
 
 **Pricing**
 - Currency switcher (USD, EUR, RSD) that updates every price in the app instantly
+- Prices formatted with `Intl.NumberFormat` in each currency's local format (`$1,999.99`, `1.839,99 €`, `215.998,92 RSD`)
 - Coupon codes (`SAVE10`, `SAVE20`, `SAVE30`) — case-insensitive, invalid codes show an error
 - Free shipping above a threshold, with a progress bar showing how much is left
 - Shipping threshold is checked against the price **after** the discount
@@ -70,18 +72,21 @@ The cart state is intentionally small:
 ```js
 {
   items: [{ id, title, price, thumbnail, stock, quantity }],
-  coupon: "SAVE10" | null
+  coupon: "SAVE10" | null,
+  couponError: string | null
 }
 ```
 
 | Action | Payload | What it does |
 |---|---|---|
-| `ADD_ITEM` | product | Adds the product, or increases its quantity up to `stock` |
+| `ADD_ITEM` | product | Adds the product, or increases its quantity up to `stock`; ignores products with `stock: 0` |
 | `REMOVE_ITEM` | `id` | Removes one item |
 | `CHANGE_QUANTITY` | `{ id, quantity }` | Sets the quantity, clamped between 1 and `stock` |
 | `CLEAR_CART` | — | Empties the cart |
-| `APPLY_COUPON` | code | Applies the coupon if it exists |
-| `REMOVE_COUPON` | — | Removes the coupon |
+| `APPLY_COUPON` | code | Applies the coupon if it exists, otherwise sets `couponError` |
+| `REMOVE_COUPON` | — | Removes the coupon and clears the error |
+
+Action types live in one `CART_ACTIONS` object, so components never type action names as raw strings, and the editor autocompletes them. An unknown action logs a warning instead of failing silently.
 
 The reducer never mutates state. Every action returns a new object built with spread, `map` and `filter`.
 
@@ -91,8 +96,8 @@ The reducer never mutates state. Every action returns a new object built with sp
 - **Only the coupon code is stored, not the discount amount.** The amount depends on the cart contents, so it is recalculated whenever the cart changes. An emptied cart automatically has no discount.
 - **Prices are kept in USD.** The currency is applied only when a price is displayed, through one `priceFormatter` function, so the reducer and `localStorage` stay currency-independent.
 - **Two separate contexts.** Cart and currency are unrelated concerns, so each has its own provider and hook.
-- **Validation on both sides.** The reducer rejects unknown coupon codes, and the cart page validates the code too so it can show an error message to the user.
-- **Safe persistence.** The cart is loaded once with `useReducer`'s lazy initializer, and corrupted `localStorage` data falls back to an empty cart instead of crashing the app.
+- **Business rules live in the reducer.** Coupon validation and the stock limits are checked only in the reducer. The cart page just dispatches the code and shows `couponError` from state, so a rule changes in one place. Disabled buttons are only a UI hint; the reducer is the real guard.
+- **Safe persistence.** The cart is loaded once with `useReducer`'s lazy initializer and the currency with `useState`'s. Corrupted or unknown `localStorage` values fall back to defaults instead of crashing the app, and a coupon error is not restored after a refresh.
 
 ## Getting Started
 
@@ -130,7 +135,8 @@ REACT_APP_PRODUCTS_FROM_CATEGORY_API_URL=https://dummyjson.com/products/category
 - Modelling state changes as reducer actions with `dispatch`
 - Writing immutable updates for nested state (arrays of objects)
 - Working with multiple contexts in one app
-- Syncing state with `localStorage` through `useEffect`
+- Syncing state with `localStorage` through `useEffect`, with lazy initial state for `useReducer` and `useState`
+- Formatting money with `Intl.NumberFormat` (locales and currency codes)
 - Handling loading, error and "not found" states for async data
 - Dynamic routes with `useParams`
 - Building layouts with React-Bootstrap (`Navbar`, `Row`/`Col`, `Card`, `Form`, `ProgressBar`) and theming Bootstrap with CSS variables instead of overriding every class
