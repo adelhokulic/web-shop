@@ -23,6 +23,9 @@ export const loadCartData = () => {
 export const cartReducer = (state, action) => {
 	switch (action.type) {
 		case "ADD_ITEM": {
+			if (action.payload.stock === 0) {
+				return state;
+			}
 			const existingItem = state.items.find(
 				(item) => item.id === action.payload.id,
 			);

@@ -103,6 +103,7 @@ const SingleProductPage = () => {
 							<p className="product-info__description">{product.description}</p>
 
 							<Button
+								disabled={product.stock === 0}
 								onClick={() => dispatch({ type: "ADD_ITEM", payload: product })}
 								type="button"
 								variant="primary"

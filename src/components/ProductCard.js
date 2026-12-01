@@ -23,7 +23,10 @@ const ProductCard = ({ product }) => {
 
 			<Card.Body className="d-flex flex-column">
 				<p className="product-card__brand">{product.brand}</p>
-				<Link to={`/product/${product.id}`} className="product-card__title-link">
+				<Link
+					to={`/product/${product.id}`}
+					className="product-card__title-link"
+				>
 					<Card.Title as="h2" className="product-card__title">
 						{product.title}
 					</Card.Title>
@@ -39,6 +42,7 @@ const ProductCard = ({ product }) => {
 						{priceFormatter(product.price)}
 					</span>
 					<Button
+						disabled={product.stock === 0}
 						onClick={() => dispatch({ type: "ADD_ITEM", payload: product })}
 						type="button"
 						size="sm"
