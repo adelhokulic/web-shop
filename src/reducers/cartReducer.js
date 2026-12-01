@@ -7,13 +7,14 @@ export const coupons = {
 export const initialCartState = {
 	items: [],
 	coupon: null,
+	couponError: null,
 };
 
 export const loadCartData = () => {
 	const cartData = localStorage.getItem("cartData");
 	if (cartData) {
 		try {
-			return JSON.parse(cartData);
+			return { ...JSON.parse(cartData), couponError: null };
 		} catch (error) {
 			return initialCartState;
 		}
@@ -85,12 +86,16 @@ export const cartReducer = (state, action) => {
 
 		case "APPLY_COUPON":
 			if (coupons[action.payload.toUpperCase().trim()]) {
-				return { ...state, coupon: action.payload.toUpperCase().trim() };
+				return {
+					...state,
+					coupon: action.payload.toUpperCase().trim(),
+					couponError: null,
+				};
 			}
-			return state;
+			return { ...state, couponError: "This coupon code is not valid." };
 
 		case "REMOVE_COUPON":
-			return { ...state, coupon: null };
+			return { ...state, coupon: null, couponError: null };
 		default:
 			return state;
 	}

@@ -13,11 +13,9 @@ import { useCart } from "../context/CartContext";
 import CartItem from "../components/CartItem";
 import { useCurrency } from "../context/CurrencyContext";
 import { useState } from "react";
-import { coupons } from "../reducers/cartReducer";
 
 const CartPage = () => {
 	const [couponInput, setCouponInput] = useState("");
-	const [errorMessage, setErrorMessage] = useState("");
 	const {
 		items,
 		totalItems,
@@ -31,6 +29,7 @@ const CartPage = () => {
 		coupon,
 		discountPercent,
 		discountPrice,
+		couponError,
 	} = useCart();
 	const { priceFormatter } = useCurrency();
 
@@ -50,14 +49,7 @@ const CartPage = () => {
 
 	const applyDiscount = (e) => {
 		e.preventDefault();
-		const couponValue = couponInput.trim().toUpperCase();
-		if (!coupons[couponValue]) {
-			setErrorMessage("This coupon code is not valid.");
-		} else {
-			dispatch({ type: "APPLY_COUPON", payload: couponValue });
-			setCouponInput("");
-			setErrorMessage("");
-		}
+		dispatch({ type: "APPLY_COUPON", payload: couponInput });
 	};
 	return (
 		<Container as="main" className="page">
@@ -124,17 +116,17 @@ const CartPage = () => {
 													placeholder="e.g. SAVE10"
 													value={couponInput}
 													onChange={(e) => setCouponInput(e.target.value)}
-													isInvalid={!!errorMessage}
+													isInvalid={!!couponError}
 												/>
 												<Button type="submit" variant="outline-primary">
 													Apply
 												</Button>
-												{errorMessage && (
+												{couponError && (
 													<Form.Control.Feedback
 														type="invalid"
 														className="coupon__error"
 													>
-														{errorMessage}
+														{couponError}
 													</Form.Control.Feedback>
 												)}
 											</InputGroup>
@@ -148,7 +140,10 @@ const CartPage = () => {
 												variant="link"
 												size="sm"
 												type="button"
-												onClick={() => dispatch({ type: "REMOVE_COUPON" })}
+												onClick={() => {
+													dispatch({ type: "REMOVE_COUPON" });
+													setCouponInput("");
+												}}
 												className="coupon__remove"
 											>
 												Remove
@@ -182,7 +177,9 @@ const CartPage = () => {
 												shippingCost === 0 ? "cart-summary__shipping" : ""
 											}
 										>
-											{shippingCost === 0 ? "Free" : priceFormatter(shippingCost)}
+											{shippingCost === 0
+												? "Free"
+												: priceFormatter(shippingCost)}
 										</span>
 									</div>
 

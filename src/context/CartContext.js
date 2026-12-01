@@ -57,6 +57,7 @@ export const CartProvider = ({ children }) => {
 				discountPercent,
 				discountPrice,
 				priceWithDiscount,
+				couponError: cartState.couponError,
 			}}
 		>
 			{children}
